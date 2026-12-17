@@ -36,7 +36,7 @@
     "trailingComma": "all"
   },
   "devDependencies": {
-    "@tsconfig/node22": "22.0.0",
+    "@tsconfig/node24": "24.0.0",
     "@types/jest": "29.5.14",
     "@types/node": "18.19.130",
     "@typescript-eslint/eslint-plugin": "5.62.0",
