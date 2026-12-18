@@ -18,7 +18,7 @@
 import { describe, it, jest } from '@jest/globals';
 import { SelfThrottle } from 'self-throttle';
 
-import { Attempt, DECLINE, FAIL, SUCCEED, expect } from './expect.js';
+import { type Attempt, DECLINE, FAIL, SUCCEED, expect } from './expect.js';
 
 const mockNow = jest.fn<() => number>();
 
@@ -58,9 +58,7 @@ const buildPromise = <T>(): [
 
 describe('Can initialise', () => {
     it('test matchers', async () => {
-        const asyncThrow = async () => {
-            throw new Error('foo');
-        };
+        const asyncThrow = () => Promise.reject(new Error('foo'));
 
         await expect(asyncThrow()).rejects.toThrow('foo');
     });
@@ -77,22 +75,22 @@ const systemUnderTest = () => new SelfThrottle(mockNow);
 describe('Basic event submission', () => {
     it('will count successes', async () => {
         const instance = systemUnderTest();
-        await instance.attempt(async () => true);
+        await instance.attempt(() => Promise.resolve(true));
 
         expect(instance).toHaveProperty('successes', 1);
     });
 
     it('will allow an attempt', async () => {
         const instance = systemUnderTest();
-        const result = await instance.attempt(async () => true);
+        const result = await instance.attempt(() => Promise.resolve(true));
 
         expect(result).toBeTruthy();
     });
 
     it('will allow more than one request in the first second', async () => {
         const instance = systemUnderTest();
-        const one = await instance.attempt(async () => true);
-        const two = await instance.attempt(async () => true);
+        const one = await instance.attempt(() => Promise.resolve(true));
+        const two = await instance.attempt(() => Promise.resolve(true));
 
         expect(one).toBeTruthy();
         expect(two).toBeTruthy();
@@ -103,7 +101,7 @@ describe('Promise Submission', () => {
     it('will count a wrap returning a successful promise', async () => {
         const instance = systemUnderTest();
         const promise = Promise.resolve(true);
-        const wrapped = instance.wrap(async (b) => b);
+        const wrapped = instance.wrap((b: Promise<boolean>) => b);
         const result = await wrapped(promise);
 
         expect(await promise).toBeTruthy();
@@ -114,7 +112,7 @@ describe('Promise Submission', () => {
     it('counts promises against the tick they started in', async () => {
         const [promise, resolve] = buildPromise<boolean>();
         const instance = systemUnderTest();
-        const wrapped = instance.wrap(async (b) => b);
+        const wrapped = instance.wrap((b: Promise<boolean>) => b);
         const returnedPromise = wrapped(promise);
 
         expect(instance).toHaveProperty('successes', 0);
@@ -147,9 +145,7 @@ describe('Failures', () => {
     it('records asynchronous errors', async () => {
         const instance = systemUnderTest();
         const error = new Error('expected');
-        const wrapped = instance.wrap(async () => {
-            throw error;
-        });
+        const wrapped = instance.wrap(() => Promise.reject(error));
 
         await expect(wrapped()).rejects.toThrow(error);
         expect(instance).toHaveProperty('successes', 0);
@@ -160,7 +156,7 @@ describe('Failures', () => {
 describe('Time', () => {
     it('forgets successes after a minute', () => {
         const instance = systemUnderTest();
-        instance.attempt(() => Promise.resolve(true));
+        void instance.attempt(() => Promise.resolve(true));
         seconds(60);
 
         expect(instance).toHaveProperty('successes', 0);
@@ -180,7 +176,7 @@ describe('Time', () => {
         const instance = systemUnderTest();
 
         await expect(
-            instance.attempt(() => Promise.reject(true)),
+            instance.attempt(() => Promise.reject(new Error('expected'))),
         ).rejects.toBeTruthy();
 
         seconds(30);
@@ -199,7 +195,7 @@ describe('Time', () => {
         const instance = systemUnderTest();
 
         await expect(
-            instance.attempt(() => Promise.reject(true)),
+            instance.attempt(() => Promise.reject(new Error('expected'))),
         ).rejects.toBeTruthy();
 
         seconds(1);

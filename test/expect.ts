@@ -1,4 +1,8 @@
-import { ExpectationResult, extend, MatcherState } from 'extend-expect';
+import {
+    type ExpectationResult,
+    extend,
+    type MatcherState,
+} from 'extend-expect';
 import { SelfThrottle, SelfThrottleError } from 'self-throttle';
 
 export const SUCCEED = Symbol('SUCCEED');
@@ -113,8 +117,9 @@ async function throttlesTo(
             }
         }
         case FAIL: {
+            const failure = new Error(`Failure at ${timestamp.toString()}`);
             try {
-                const stamp = await wrapped(Promise.reject(timestamp));
+                const stamp = await wrapped(Promise.reject(failure));
                 return {
                     pass: false,
                     message: () =>
@@ -133,7 +138,7 @@ async function throttlesTo(
                 };
             } catch (error) {
                 const pass =
-                    error === timestamp &&
+                    error === failure &&
                     instance.successes === successes &&
                     instance.failures === failures + 1;
                 return {
