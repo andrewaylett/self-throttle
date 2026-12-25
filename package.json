@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "@jest/globals": "30.5.2",
-    "@tsconfig/node24": "24.0.6",
+    "@tsconfig/node26": "26.0.0",
     "@types/jest": "30.0.0",
     "@types/node": "26.6.12",
     "eslint": "9.39.5",
