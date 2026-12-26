@@ -1,7 +1,8 @@
 import {
-    type ExpectationResult,
+    type AsyncExpectationResult,
     extend,
-    type MatcherState,
+    type MatcherContext,
+    type MatchersFor,
 } from 'extend-expect';
 import { SelfThrottle, SelfThrottleError } from 'self-throttle';
 
@@ -11,10 +12,10 @@ export const DECLINE = Symbol('DECLINE');
 export type Attempt = typeof SUCCEED | typeof FAIL | typeof DECLINE;
 
 async function throttlesTo(
-    this: MatcherState,
+    this: MatcherContext,
     instance: unknown,
     ...expected: unknown[]
-): Promise<ExpectationResult> {
+): Promise<Awaited<AsyncExpectationResult>> {
     const options = {
         comment: 'Response matching',
         isNot: this.isNot,
@@ -234,4 +235,4 @@ interface Extensions {
     ): Promise<void>;
 }
 
-export const expect = extend<Extensions>(customMatchers);
+export const expect = extend<MatchersFor<Extensions>>(customMatchers);
