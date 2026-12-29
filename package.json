@@ -41,7 +41,7 @@
     "@types/jest": "30.0.0",
     "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.1.2",
-    "eslint": "9.39.5",
+    "eslint": "10.17.0",
     "eslint-config-andrewaylett": "7.0.0",
     "extend-expect": "3.0.0",
     "jest": "30.5.2",
